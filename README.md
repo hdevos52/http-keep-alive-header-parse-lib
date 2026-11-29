@@ -25,3 +25,10 @@ HTTP/1.1 keep-alive parameters are a comma-separated list of `name=value` pairs,
 ## The awkward edge
 
 The `Connection` header can contain the token `keep-alive` even when no `Keep-Alive` parameters are present, and conversely a server can send `Keep-Alive` parameters without listing the token in `Connection`. This library reports the flag from `Connection` and the parameters from `Keep-Alive` independently, so you can decide what to do with that mismatch. It does not infer keep-alive from the presence of parameters alone.
+
+## Design notes
+
+The window stores values eagerly rather than keeping running aggregates. Running
+sums drift with floating point over long streams, and recomputing from a small
+buffer is cheap enough that the drift is not worth the speed.
+
